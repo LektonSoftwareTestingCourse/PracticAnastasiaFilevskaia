@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Card (api-spec.md, модель Card; openapi.yaml components.schemas.Card)",
+  "type": "object",
+  "required": ["id", "pan", "bin", "cardholderName", "expiryDate", "status", "currencyCode",
+               "dailyLimit", "monthlyLimit", "availableBalance", "issuerId", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "pan": { "type": "string", "pattern": "^[0-9]{16}$" },
+    "bin": { "type": "string", "pattern": "^[0-9]{6}$" },
+    "cardholderName": { "type": "string" },
+    "expiryDate": { "type": "string", "pattern": "^[0-9]{4}$" },
+    "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "BLOCKED", "EXPIRED"] },
+    "currencyCode": { "type": "string", "pattern": "^[0-9]{3}$" },
+    "dailyLimit": { "type": "number", "minimum": 0 },
+    "monthlyLimit": { "type": "number", "minimum": 0 },
+    "availableBalance": { "type": "number" },
+    "issuerId": { "type": "string" },
+    "createdAt": { "type": "string" }
+  }
+}

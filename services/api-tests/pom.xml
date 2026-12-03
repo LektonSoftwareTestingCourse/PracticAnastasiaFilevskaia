@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.processing</groupId>
+        <artifactId>processing-platform</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>api-tests</artifactId>
+    <name>api-tests</name>
+    <description>API-тесты синхронных HTTP-контрактов СМП (практика 5)</description>
+
+    <properties>
+        <!-- Версии зафиксированы явно (ориентир из условия практики) -->
+        <rest-assured.version>5.4.0</rest-assured.version>
+        <awaitility.version>4.2.2</awaitility.version>
+
+        <!-- Адреса сервисов поднятого стека (порты из .env.example) -->
+        <api.gateway.url>http://localhost:8080</api.gateway.url>
+        <api.cards.url>http://localhost:8081</api.cards.url>
+        <api.switch.url>http://localhost:8082</api.switch.url>
+        <api.authorization.url>http://localhost:8083</api.authorization.url>
+        <api.merchant.url>http://localhost:8084</api.merchant.url>
+        <api.terminal.url>http://localhost:8085</api.terminal.url>
+        <api.logger.url>http://localhost:8088</api.logger.url>
+
+        <!-- Тесты известных дефектов по умолчанию не запускаются (см. отчёт, раздел 4) -->
+        <api.excludedGroups>known-defect</api.excludedGroups>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.hamcrest</groupId>
+            <artifactId>hamcrest</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <version>${awaitility.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${api.excludedGroups}</excludedGroups>
+                    <systemPropertyVariables>
+                        <api.gateway.url>${api.gateway.url}</api.gateway.url>
+                        <api.cards.url>${api.cards.url}</api.cards.url>
+                        <api.switch.url>${api.switch.url}</api.switch.url>
+                        <api.authorization.url>${api.authorization.url}</api.authorization.url>
+                        <api.merchant.url>${api.merchant.url}</api.merchant.url>
+                        <api.terminal.url>${api.terminal.url}</api.terminal.url>
+                        <api.logger.url>${api.logger.url}</api.logger.url>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- Запуск только тестов известных дефектов: они ДОЛЖНЫ быть красными -->
+        <profile>
+            <id>known-defects</id>
+            <properties>
+                <api.excludedGroups>no-such-tag</api.excludedGroups>
+                <groups>known-defect</groups>
+            </properties>
+        </profile>
+    </profiles>
+</project>

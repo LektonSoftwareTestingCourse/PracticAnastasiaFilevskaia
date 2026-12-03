@@ -1,0 +1,64 @@
+name: API Tests (practice 5)
+
+# Поднимает стек СМП через docker compose и прогоняет модуль services/api-tests.
+# Запускается автоматически на push в ветку практики 5 и вручную (Actions -> Run workflow).
+# Тесты известных дефектов (@KnownDefect) исключены из прогона: они красные по построению,
+# их запуск — профиль known-defects (см. docs/practice-5/api-test-report.md, раздел 7).
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+    - 'practice-5-**'
+
+concurrency:
+  group: api-tests-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Normalize GHCR namespace to lowercase
+      run: echo "GHCR_USER=${OWNER,,}" >> "$GITHUB_ENV"
+      env:
+        OWNER: ${{ github.repository_owner }}
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: 'maven'
+
+    - name: Create .env file
+      run: cp .env.example .env
+
+    - name: Build and start the stack
+      run: docker compose up -d --build
+      env:
+        GHCR_USER: ${{ env.GHCR_USER }}
+
+    # Ожидание готовности стека встроено в тесты (BaseApiTest ждёт GET /health = 200)
+    - name: Run API tests
+      run: mvn -B -f services/pom.xml -P api-tests test
+
+    - name: Upload surefire reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: api-tests-surefire-reports
+        path: services/api-tests/target/surefire-reports/
+        if-no-files-found: ignore
+
+    - name: Show logs on failure
+      if: failure()
+      run: docker compose logs --tail=200
+
+    - name: Cleanup
+      if: always()
+      run: docker compose down -v

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "AuthorizationResponse (api-spec.md, модели данных)",
+  "type": "object",
+  "required": ["mti", "stan", "rrn", "authCode", "responseCode", "status", "declineReason", "processingTimeMs"],
+  "additionalProperties": false,
+  "properties": {
+    "mti": { "type": "string", "pattern": "^[0-9]{4}$" },
+    "stan": { "type": "string", "pattern": "^[0-9]{6}$" },
+    "rrn": { "type": ["string", "null"], "pattern": "^[0-9]{12}$" },
+    "authCode": { "type": ["string", "null"], "pattern": "^[0-9A-Z]{6}$" },
+    "responseCode": { "type": "string", "pattern": "^[0-9]{2}$" },
+    "status": { "type": "string", "enum": ["APPROVED", "DECLINED"] },
+    "declineReason": { "type": ["string", "null"] },
+    "processingTimeMs": { "type": "integer", "minimum": 0 }
+  }
+}

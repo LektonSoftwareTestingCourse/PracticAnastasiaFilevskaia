@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "GET /health (api-spec.md §1)",
+  "type": "object",
+  "required": ["status", "service", "version", "services"],
+  "additionalProperties": false,
+  "properties": {
+    "status": { "type": "string", "enum": ["ok", "degraded"] },
+    "service": { "type": "string" },
+    "version": { "type": "string" },
+    "services": {
+      "type": "object",
+      "required": ["switch", "authorization", "cardManagement", "logger"],
+      "additionalProperties": false,
+      "properties": {
+        "switch": { "type": "string" },
+        "authorization": { "type": "string" },
+        "cardManagement": { "type": "string" },
+        "logger": { "type": "string" }
+      }
+    }
+  }
+}

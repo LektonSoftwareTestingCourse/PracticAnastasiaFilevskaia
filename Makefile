@@ -13,7 +13,7 @@ else
 endif
 
 # Специальные цели
-.PHONY: run stop clean build status logs smoke smoke-win test lint
+.PHONY: run stop clean build status logs smoke smoke-win test lint api-tests api-tests-defects
 .PHONY: mvn-all mvn-clean mvn-test mvn-lint mvn-service
 .PHONY: npm-install npm-lint npm-test npm-build
 
@@ -28,6 +28,8 @@ help:
 	@echo "  make status        - Containers status"
 	@echo "  make logs          - Show logs (SERVICE=gateway)"
 	@echo "  make smoke         - Run smoke tests"
+	@echo "  make api-tests     - Up stack and run API tests (practice 5)"
+	@echo "  make api-tests-defects - Run known-defect API tests (expected red)"
 	@echo ""
 	@echo "General"
 	@echo "  make test          - Run all tests (Maven + NPM)"
@@ -73,6 +75,13 @@ logs:
 
 smoke:
 	$(SMOKE_CMD)
+
+api-tests: .env
+	$(DOCKER_COMPOSE) up -d --build
+	$(MVN) -P api-tests test
+
+api-tests-defects: .env
+	$(MVN) -P api-tests,known-defects test
 
 # Общее
 test: mvn-test npm-test
