@@ -11,6 +11,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
+import java.time.Instant;
 
 import static io.restassured.RestAssured.given;
 import static org.awaitility.Awaitility.await;
@@ -129,20 +131,27 @@ class DashboardApiTest extends BaseApiTest {
 
     @ParameterizedTest(name = "granularity={0}")
     @ValueSource(strings = {"hour", "day"})
-    @DisplayName("200: charts по часам и дням (openapi.yaml /api/dashboard/charts)")
+    @DisplayName("200: charts по часам и дням содержат свою транзакцию (openapi.yaml /api/dashboard/charts)")
     void chartsByGranularity(String granularity) {
-        // given
-        var request = given().spec(Specs.GATEWAY).queryParam("granularity", granularity);
+        // given — своя транзакция: тест не зависит от того, есть ли в журнале чужие данные
+        String pan = CardFactory.activeCard(10_000);
+        given().spec(Specs.GATEWAY).body(AuthRequestBuilder.purchase(pan).build())
+                .when().post("/api/transactions").then().statusCode(200);
+        String from = Instant.now().minus(1, ChronoUnit.DAYS).toString();
 
-        // when
-        var response = request.when().get("/api/dashboard/charts");
-
-        // then
-        response.then()
-                .statusCode(200)
-                .body("size()", greaterThanOrEqualTo(1))
-                .body("[0].timestamp", notNullValue())
-                .body("[0].total", greaterThanOrEqualTo(1));
+        // when / then — запись попадает в журнал асинхронно, поэтому ждём появления корзины
+        await("транзакция учтена в charts")
+                .atMost(Duration.ofSeconds(15))
+                .pollInterval(Duration.ofMillis(300))
+                .untilAsserted(() -> given().spec(Specs.GATEWAY)
+                        .queryParam("granularity", granularity)
+                        .queryParam("from", from)
+                        .when().get("/api/dashboard/charts")
+                        .then()
+                        .statusCode(200)
+                        .body("size()", greaterThanOrEqualTo(1))
+                        .body("[0].timestamp", notNullValue())
+                        .body("[0].total", greaterThanOrEqualTo(1)));
     }
 
     @ParameterizedTest(name = "{0}={1} -> 400")
